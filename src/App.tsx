@@ -30,6 +30,19 @@ export default function App() {
   const [fiche, setFiche] = useState<{ groups: Group[]; raw: Record<string, unknown> } | 'loading' | null>(null)
   const seq = useRef(0)
 
+  // Lien de relevé collé dans un onglet déjà ouvert : seule la fin de l'adresse change
+  useEffect(() => {
+    const onHash = () => {
+      const s = readHash()
+      if (!s) return
+      setMode(s.mode)
+      setSelection(s)
+      setFlyTo({ lon: s.ref[0], lat: s.ref[1], zoom: 16, seq: Date.now() })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
   // Fiche recalculée à chaque nouvelle sélection
   useEffect(() => {
     if (!selection) { setFiche(null); return }

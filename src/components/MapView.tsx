@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, MapMouseEvent } from 'maplibre-gl'
 import type { FeatureCollection } from 'geojson'
+// Le calcul des tuiles tourne dans un worker : Vite doit l'empaqueter avec ses dépendances
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+
+maplibregl.setWorkerUrl(workerUrl)
 import { identify, rectangle, type LngLat, type Mode, type Selection } from '../lib/geo'
 
 const WMTS = (layer: string, ext = 'jpeg') => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`
