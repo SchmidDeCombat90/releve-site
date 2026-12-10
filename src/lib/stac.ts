@@ -25,9 +25,12 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: 'surface', title: 'swissSURFACE3D', content: 'Nuage de points LiDAR (classé)', collection: 'ch.swisstopo.swisssurface3d', defaultOn: false, defaultFormat: 'las',
-    formats: [{ key: 'las', label: 'LAS (zip)', match: (h) => h.endsWith('.las.zip') }],
-    note: 'fichiers lourds : plusieurs centaines de Mo par tuile',
+    id: 'surface', title: 'swissSURFACE3D', content: 'Nuage de points LiDAR (classé)', collection: 'ch.swisstopo.swisssurface3d', defaultOn: false, defaultFormat: 'laz',
+    formats: [
+      { key: 'laz', label: 'LAZ (COPC), récent', match: (h) => h.endsWith('.copc.laz') },
+      { key: 'las', label: 'LAS (zip), ancien', match: (h) => h.endsWith('.las.zip') },
+    ],
+    note: 'fichiers lourds : plusieurs centaines de Mo par tuile. Le LAZ s\'ouvre dans Recap, CloudCompare ou QGIS',
   },
   {
     id: 'surfaceRaster', title: 'swissSURFACE3D Raster', content: 'Modèle numérique de surface (bâtiments, arbres)', collection: 'ch.swisstopo.swisssurface3d-raster', defaultOn: false, defaultFormat: 'tif',

@@ -114,9 +114,18 @@ interface IdentifyResult<P> { layerBodId: string; properties: P; geometry?: Geom
 export async function identify<P = Record<string, unknown>>(
   layer: string,
   geom: LngLat | LngLat[],
-  opts: { tolerance?: number; geometry?: boolean; limit?: number; offset?: number } = {},
+  opts: { tolerance?: number; geometry?: boolean; limit?: number; offset?: number; lv95?: boolean } = {},
 ): Promise<IdentifyResult<P>[]> {
   const isPoint = !Array.isArray(geom[0])
+  // Certaines couches (cadastre RDPPF) ne répondent qu'aux requêtes en LV95
+  if (opts.lv95 && isPoint) {
+    const [E, N] = toLV95(geom as LngLat)
+    const url =
+      `https://api3.geo.admin.ch/rest/services/api/MapServer/identify?geometry=${E},${N}&geometryType=esriGeometryPoint` +
+      `&layers=all:${layer}&tolerance=${opts.tolerance ?? 0}&mapExtent=${E - 200},${N - 200},${E + 200},${N + 200}` +
+      `&imageDisplay=400,400,96&returnGeometry=false&sr=2056&lang=fr&limit=${opts.limit ?? 50}`
+    return (await getJSON<{ results: IdentifyResult<P>[] }>(url)).results
+  }
   const ring = isPoint ? null : (geom as LngLat[])
   const [x, y] = isPoint ? (geom as LngLat) : centroid(ring!)
   const geometry = isPoint

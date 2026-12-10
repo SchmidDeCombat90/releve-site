@@ -26,7 +26,7 @@ export async function buildFiche(sel: Selection): Promise<{ groups: Group[]; raw
     settle(toLV95Exact(pt)),
     settle(height(pt)),
     settle(identify<P>('ch.kantone.cadastralwebmap-farbe', pt)),
-    settle(identify<P>('ch.swisstopo-vd.stand-oerebkataster', pt)),
+    settle(identify<P>('ch.swisstopo-vd.stand-oerebkataster', pt, { lv95: true })),
     settle(identify<P>('ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill', pt)),
     settle(identify<P>('ch.are.bauzonen', pt)),
     settle(identify<P>('ch.bag.radonkarte', pt)),
