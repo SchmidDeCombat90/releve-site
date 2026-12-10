@@ -123,8 +123,8 @@ export async function identify<P = Record<string, unknown>>(
     const url =
       `https://api3.geo.admin.ch/rest/services/api/MapServer/identify?geometry=${E},${N}&geometryType=esriGeometryPoint` +
       `&layers=all:${layer}&tolerance=${opts.tolerance ?? 0}&mapExtent=${E - 200},${N - 200},${E + 200},${N + 200}` +
-      `&imageDisplay=400,400,96&returnGeometry=false&sr=2056&lang=fr&limit=${opts.limit ?? 50}`
-    return (await getJSON<{ results: IdentifyResult<P>[] }>(url)).results
+      `&imageDisplay=400,400,96&returnGeometry=false&geometryFormat=geojson&sr=2056&lang=fr&limit=${opts.limit ?? 50}`
+    return normalize((await getJSON<{ results: IdentifyResult<P>[] }>(url)).results)
   }
   const ring = isPoint ? null : (geom as LngLat[])
   const [x, y] = isPoint ? (geom as LngLat) : centroid(ring!)
@@ -139,7 +139,12 @@ export async function identify<P = Record<string, unknown>>(
     `&returnGeometry=${opts.geometry ? 'true' : 'false'}&geometryFormat=geojson&sr=4326&lang=fr` +
     `&limit=${opts.limit ?? 50}${opts.offset ? `&offset=${opts.offset}` : ''}`
   const j = await getJSON<{ results: IdentifyResult<P>[] }>(url)
-  return j.results
+  return normalize(j.results)
+}
+
+/** Le service renvoie les champs sous « properties » (GeoJSON) ou « attributes » (Esri) selon les paramètres */
+function normalize<P>(rs: (IdentifyResult<P> & { attributes?: P })[]): IdentifyResult<P>[] {
+  return rs.map((r) => (r.properties ? r : { ...r, properties: r.attributes as P }))
 }
 
 /** Tous les objets d'une couche dans un polygone (pagination par 50) */
