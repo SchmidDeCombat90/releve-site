@@ -37,6 +37,12 @@ const pointFC = (pts: LngLat[]): FeatureCollection => ({
   features: pts.map((p) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: p } })),
 })
 
+/** Exécute fn dès que les sources de la carte existent (le style est chargé une seule fois au départ). */
+function whenReady(m: maplibregl.Map, fn: () => void) {
+  if (m.getSource('sel')) fn()
+  else m.once('styledata', () => whenReady(m, fn))
+}
+
 export function MapView({ mode, selection, onSelect, flyTo, basemap, onBusy }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
@@ -160,10 +166,12 @@ export function MapView({ mode, selection, onSelect, flyTo, basemap, onBusy }: P
   useEffect(() => {
     draft.current = []
     const m = map.current
-    if (!m?.isStyleLoaded()) return
-    ;(m.getSource('draft') as GeoJSONSource | undefined)?.setData(emptyFC)
-    ;(m.getSource('draftPt') as GeoJSONSource | undefined)?.setData(emptyFC)
-    m.getCanvas().style.cursor = 'crosshair'
+    if (!m) return
+    whenReady(m, () => {
+      ;(m.getSource('draft') as GeoJSONSource | undefined)?.setData(emptyFC)
+      ;(m.getSource('draftPt') as GeoJSONSource | undefined)?.setData(emptyFC)
+      m.getCanvas().style.cursor = 'crosshair'
+    })
   }, [mode])
 
   // --- affichage de la sélection
@@ -174,8 +182,7 @@ export function MapView({ mode, selection, onSelect, flyTo, basemap, onBusy }: P
       ;(m.getSource('sel') as GeoJSONSource | undefined)?.setData(selection ? polygonFC(selection.ring) : emptyFC)
       ;(m.getSource('selPt') as GeoJSONSource | undefined)?.setData(selection ? pointFC([selection.ref]) : emptyFC)
     }
-    if (m.isStyleLoaded()) apply()
-    else m.once('load', apply)
+    whenReady(m, apply)
   }, [selection])
 
   // --- fond de carte
@@ -186,8 +193,7 @@ export function MapView({ mode, selection, onSelect, flyTo, basemap, onBusy }: P
       m.setLayoutProperty('carte', 'visibility', basemap === 'carte' ? 'visible' : 'none')
       m.setLayoutProperty('photo', 'visibility', basemap === 'photo' ? 'visible' : 'none')
     }
-    if (m.isStyleLoaded()) apply()
-    else m.once('load', apply)
+    whenReady(m, apply)
   }, [basemap])
 
   // --- déplacement demandé (recherche, lien partagé)
