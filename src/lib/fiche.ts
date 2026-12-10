@@ -100,17 +100,17 @@ export async function buildFiche(sel: Selection): Promise<{ groups: Group[]; raw
 
   // --- Aménagement et protection
   const z = first(zone)
-  const list = (r: unknown, key: string) =>
-    isErr(r) ? ERR : Array.isArray(r) && r.length ? [...new Set((r as { properties: P }[]).map((x) => s(x.properties[key] ?? x.properties.label)))].filter(Boolean).slice(0, 6).join(' · ') : 'aucun'
+  const list = (r: unknown, fmt: (p: P) => string) =>
+    isErr(r) ? ERR : Array.isArray(r) && r.length ? [...new Set((r as { properties: P }[]).map((x) => fmt(x.properties)))].filter(Boolean).slice(0, 6).join(' · ') : 'aucun'
   groups.push({
     id: 'amenagement',
     title: 'Aménagement et protection',
     items: [
       { label: 'Zone à bâtir (ARE, harmonisée)', value: isErr(zone) ? ERR : z ? s(z.ch_bez_f) : 'hors zone à bâtir', note: 'le plan d\'affectation communal fait foi' },
-      { label: 'Biens culturels (PBC)', value: list(pbc, 'label') },
-      { label: 'Paysages IFP', value: list(bln, 'bln_name') },
-      { label: 'Voies historiques IVS', value: list(ivs, 'label') },
-      { label: 'Zones alluviales', value: list(auen, 'name') },
+      { label: 'Biens culturels (PBC)', value: list(pbc, (p) => `${s(p.beschreibung ?? p.label)}${String(p.kgs_kategorie ?? '').startsWith('A') ? ' (importance nationale)' : ''}`) },
+      { label: 'Paysages IFP', value: list(bln, (p) => s(p.bln_name ?? p.name ?? p.label)) },
+      { label: 'Voies historiques IVS', value: list(ivs, (p) => (p.ivs_nummer ? `${s(p.ivs_nummer)} ${s(p.ivs_slaname)}` : s(p.label))) },
+      { label: 'Zones alluviales', value: list(auen, (p) => s(p.name ?? p.auen_name ?? p.label)) },
     ],
   })
 
